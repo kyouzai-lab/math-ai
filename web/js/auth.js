@@ -10,12 +10,17 @@
 import { auth, onAuthStateChanged, signInWithEmailAndPassword } from './firebase-config.js';
 
 const EMAIL_DOMAIN = 'sansu-ai.local';
-const PIN_LENGTH = 6;
+const PIN_LENGTH = 4; // 児童が打つ桁数
 
 // 出席番号 -> メールアドレス(例: 1 -> student01@sansu-ai.local)
 function emailFromAttNo(attNo) {
   const n = String(parseInt(attNo, 10)).padStart(2, '0');
   return `student${n}@${EMAIL_DOMAIN}`;
+}
+
+// 4桁PIN -> Firebase 実パスワード(6文字。先頭ゼロ埋め。create-students.js と同じ変換)
+function pinToPassword(pin) {
+  return pin.padStart(6, '0');
 }
 
 // ---- 状態 ----
@@ -114,7 +119,7 @@ form.addEventListener('submit', async (e) => {
   if (!fields.att) { setActive('att'); showNotice('しゅっせきばんごうを ボタンで えらんでね。'); return; }
   if (fields.pin.length !== PIN_LENGTH) {
     setActive('pin');
-    showNotice('パスワードは 6けたの すうじだよ。もういちど いれてね。');
+    showNotice('パスワードは 4けたの すうじだよ。もういちど いれてね。');
     return;
   }
 
@@ -122,7 +127,7 @@ form.addEventListener('submit', async (e) => {
   btn.textContent = 'ログインちゅう…';
 
   try {
-    await signInWithEmailAndPassword(auth, emailFromAttNo(fields.att), fields.pin);
+    await signInWithEmailAndPassword(auth, emailFromAttNo(fields.att), pinToPassword(fields.pin));
     window.location.replace('chat.html');
   } catch (err) {
     // 具体的なエラー種別は子どもに見せず、やさしい文言に統一(内部情報は console にも出さない)
