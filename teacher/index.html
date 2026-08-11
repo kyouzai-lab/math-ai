@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>教師ログイン | 算数相談AI</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <h2>教師ダッシュボード</h2>
+      <p class="sub">先生用のメールアドレスとパスワードでログインしてください。</p>
+
+      <form id="loginForm" autocomplete="off">
+        <label for="email">メールアドレス</label>
+        <input id="email" type="email" inputmode="email" placeholder="teacher@example.com" required />
+
+        <label for="password">パスワード</label>
+        <input id="password" type="password" placeholder="パスワード" required />
+
+        <button type="submit" class="btn" id="loginBtn">ログイン</button>
+      </form>
+
+      <div id="notice" class="notice"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

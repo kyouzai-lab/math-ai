@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>チャット | さんすう そうだんAI</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app chat-page">
+    <div class="appbar">
+      <h1>さんすう そうだんAI</h1>
+      <span class="spacer"></span>
+      <a href="review.html">ふりかえり</a>
+      <button class="link" id="logoutBtn" type="button">ログアウト</button>
+    </div>
+
+    <!-- 対話開始前: 単元をえらぶ/入力する -->
+    <section id="startPanel" class="start-panel">
+      <div class="card">
+        <h2>きょうは どの もんだい?</h2>
+        <p class="muted">たんげん を えらぶか、じぶんで かいてね。</p>
+
+        <div class="chips" id="unitChips">
+          <button type="button" class="chip">分数のかけ算・わり算</button>
+          <button type="button" class="chip">割合</button>
+          <button type="button" class="chip">比</button>
+          <button type="button" class="chip">速さ</button>
+          <button type="button" class="chip">円の面積</button>
+          <button type="button" class="chip">場合の数</button>
+        </div>
+
+        <label for="unitInput">たんげん</label>
+        <input id="unitInput" type="text" placeholder="れい: 分数のわり算" />
+
+        <div style="margin-top: 20px;">
+          <button id="startBtn" class="btn" type="button">はじめる</button>
+        </div>
+        <div id="startNotice" class="notice"></div>
+      </div>
+    </section>
+
+    <!-- 対話中 -->
+    <div id="chatBody" class="chat-body" style="display:none;"></div>
+
+    <!-- 送信予定の写真プレビュー -->
+    <div id="pendingPreview" class="pending-preview" style="display:none;">
+      <img id="pendingImg" alt="えらんだ しゃしん" />
+      <button id="cancelImgBtn" class="chip" type="button">しゃしんを とりけす</button>
+    </div>
+
+    <div id="photoNote" class="photo-note" style="display:none;">📷 もんだいだけが うつるように とってね</div>
+
+    <div id="inputBar" class="chat-input-bar" style="display:none;">
+      <button id="photoBtn" class="icon-btn" type="button" aria-label="しゃしんをおくる">📷</button>
+      <textarea id="msgInput" placeholder="ここに かいて そうしんしてね" rows="1"></textarea>
+      <button id="sendBtn" class="btn" type="button">そうしん</button>
+    </div>
+    <!-- カメラ起動(ギャラリー選択もできる) -->
+    <input id="fileInput" type="file" accept="image/*" capture="environment" hidden />
+
+    <div id="endBar" style="display:none; padding:12px;">
+      <button id="endBtn" class="btn secondary" type="button">きょうは おわる(ふりかえりを ほぞん)</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/chat.js"></script>
+</body>
+</html>

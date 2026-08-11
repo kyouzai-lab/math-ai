@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>さんすう そうだんAI</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="login-landscape">
+    <!-- 左: 入力欄 -->
+    <div class="card login-left">
+      <div class="login-emoji">🌸</div>
+      <h2 class="login-title">さんすう そうだんAI</h2>
+      <p class="center muted">みぎの ボタンで いれてね</p>
+
+      <form id="loginForm" autocomplete="off">
+        <button type="button" class="field-select active" data-field="att" id="fieldAtt">
+          <span class="field-label">しゅっせきばんごう</span>
+          <span class="field-value empty" id="attDisplay">えらんでね</span>
+        </button>
+
+        <button type="button" class="field-select" data-field="pin" id="fieldPin">
+          <span class="field-label">パスワード（6けたの すうじ）</span>
+          <span class="field-value empty" id="pinDisplay">えらんでね</span>
+        </button>
+
+        <label class="pw-toggle"><input type="checkbox" id="pwShow" /> パスワードを みる</label>
+
+        <button type="submit" class="btn" id="loginBtn" style="margin-top: 16px;">ログイン</button>
+        <div id="notice" class="notice"></div>
+      </form>
+    </div>
+
+    <!-- 右: テンキー(えらんだ欄に入力) -->
+    <div class="login-right">
+      <div class="numpad" id="numpad">
+        <button type="button" class="numkey" data-key="1">1</button>
+        <button type="button" class="numkey" data-key="2">2</button>
+        <button type="button" class="numkey" data-key="3">3</button>
+        <button type="button" class="numkey" data-key="4">4</button>
+        <button type="button" class="numkey" data-key="5">5</button>
+        <button type="button" class="numkey" data-key="6">6</button>
+        <button type="button" class="numkey" data-key="7">7</button>
+        <button type="button" class="numkey" data-key="8">8</button>
+        <button type="button" class="numkey" data-key="9">9</button>
+        <button type="button" class="numkey action" data-key="clear">けす</button>
+        <button type="button" class="numkey" data-key="0">0</button>
+        <button type="button" class="numkey action" data-key="back">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

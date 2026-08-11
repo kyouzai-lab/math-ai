@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>ふりかえり | さんすう そうだんAI</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="appbar">
+      <h1>ふりかえり</h1>
+      <span class="spacer"></span>
+      <a href="chat.html">チャットへ</a>
+      <button class="link" id="logoutBtn" type="button">ログアウト</button>
+    </div>
+
+    <div class="content">
+      <p class="muted">これまでの おはなしを 見かえせるよ。カードを タップすると ぜんぶ ひらくよ。</p>
+      <div id="logList" class="log-list"></div>
+      <div id="emptyMsg" class="empty" style="display:none;">まだ きろくが ないよ。<br />チャットで べんきょうしてみよう!</div>
+      <div id="loadMsg" class="empty">よみこみちゅう…</div>
+    </div>
+  </div>
+
+  <script type="module" src="js/review.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ダッシュボード | 算数相談AI</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="appbar">
+    <h1>算数相談AI ダッシュボード</h1>
+    <span class="spacer"></span>
+    <span class="who" id="teacherEmail"></span>
+    <button id="logoutBtn" type="button">ログアウト</button>
+  </div>
+
+  <div class="wrap">
+    <!-- 権限なし -->
+    <div id="denied" class="state-msg" style="display:none;">
+      この画面を表示する権限がありません。<br />先生用のアカウントでログインしてください。
+    </div>
+
+    <!-- 読み込み中 -->
+    <div id="loading" class="state-msg">読み込み中…</div>
+
+    <!-- 本体 -->
+    <div id="main" style="display:none;">
+      <div class="kpis">
+        <div class="kpi follow"><div class="num" id="kpiFollow">0</div><div class="label">要フォロー</div></div>
+        <div class="kpi"><div class="num" id="kpiShown">0</div><div class="label">表示中のログ</div></div>
+        <div class="kpi"><div class="num" id="kpiStudents">0</div><div class="label">児童数</div></div>
+      </div>
+
+      <div class="filters">
+        <label>児童
+          <select id="fStudent"><option value="">すべて</option></select>
+        </label>
+        <label>単元
+          <select id="fUnit"><option value="">すべて</option></select>
+        </label>
+        <label>日付
+          <input type="date" id="fDate" />
+        </label>
+        <label>並び替え
+          <select id="fSort">
+            <option value="new">新しい順</option>
+            <option value="old">古い順</option>
+            <option value="hint">ヒントが多い順</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="fFollow" /> 要フォローのみ</label>
+        <button class="reset" id="fReset" type="button">リセット</button>
+      </div>
+
+      <div id="list" class="list"></div>
+      <div id="empty" class="state-msg" style="display:none;">条件に合うログはありません。</div>
+    </div>
+
+    <div id="loadError" class="state-msg" style="display:none;"></div>
+  </div>
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>
