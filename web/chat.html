@@ -21,29 +21,21 @@
         <h2>きょうは どの もんだい?</h2>
         <p class="muted">たんげん を えらんでね。</p>
 
-        <label for="unitSelect">たんげん</label>
-        <select id="unitSelect">
-          <option value="" disabled selected>▼ えらんでね</option>
-          <option>対称な図形</option>
-          <option>文字と式</option>
-          <option>分数×整数、分数÷整数</option>
-          <option>分数×分数</option>
-          <option>分数÷分数</option>
-          <option>場合を順序よく整理して</option>
-          <option>円の面積</option>
-          <option>立体の体積</option>
-          <option>データの整理と活用</option>
-          <option>比</option>
-          <option>拡大図と縮図</option>
-          <option>比例と反比例</option>
-          <option>およその形と大きさ</option>
-          <option value="__other__">5年生までの内容（じぶんで にゅうりょくしてね）</option>
-        </select>
-
-        <!-- 「5年生までの内容」を選んだときだけ表示 -->
-        <div id="otherWrap" style="display:none;">
-          <label for="unitInput">たんげん（じぶんで にゅうりょく）</label>
-          <input id="unitInput" type="text" placeholder="れい: 5年 分数のたしざん" />
+        <div class="unit-grid" id="unitGrid">
+          <button type="button" class="unit-btn" data-unit="対称な図形">対称な図形</button>
+          <button type="button" class="unit-btn" data-unit="文字と式">文字と式</button>
+          <button type="button" class="unit-btn" data-unit="分数×整数、分数÷整数">分数×整数、分数÷整数</button>
+          <button type="button" class="unit-btn" data-unit="分数×分数">分数×分数</button>
+          <button type="button" class="unit-btn" data-unit="分数÷分数">分数÷分数</button>
+          <button type="button" class="unit-btn" data-unit="場合を順序よく整理して">場合を順序よく整理して</button>
+          <button type="button" class="unit-btn" data-unit="円の面積">円の面積</button>
+          <button type="button" class="unit-btn" data-unit="立体の体積">立体の体積</button>
+          <button type="button" class="unit-btn" data-unit="データの整理と活用">データの整理と活用</button>
+          <button type="button" class="unit-btn" data-unit="比">比</button>
+          <button type="button" class="unit-btn" data-unit="拡大図と縮図">拡大図と縮図</button>
+          <button type="button" class="unit-btn" data-unit="比例と反比例">比例と反比例</button>
+          <button type="button" class="unit-btn" data-unit="およその形と大きさ">およその形と大きさ</button>
+          <button type="button" class="unit-btn" data-unit="5年生までの内容">5年生までの内容</button>
         </div>
 
         <div style="margin-top: 20px;">

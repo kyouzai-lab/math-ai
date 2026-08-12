@@ -33,9 +33,7 @@ const startPanel = document.getElementById('startPanel');
 const chatBody = document.getElementById('chatBody');
 const inputBar = document.getElementById('inputBar');
 const endBar = document.getElementById('endBar');
-const unitSelect = document.getElementById('unitSelect');
-const otherWrap = document.getElementById('otherWrap');
-const unitInput = document.getElementById('unitInput');
+const unitGrid = document.getElementById('unitGrid');
 const startBtn = document.getElementById('startBtn');
 const startNotice = document.getElementById('startNotice');
 const msgInput = document.getElementById('msgInput');
@@ -76,13 +74,15 @@ logoutBtn.addEventListener('click', async () => {
   window.location.replace('index.html');
 });
 
-// ---- 単元プルダウン ----
-// 「5年生までの内容」を選んだときだけ自由入力欄を表示する
-unitSelect.addEventListener('change', () => {
-  const isOther = unitSelect.value === '__other__';
-  otherWrap.style.display = isOther ? 'block' : 'none';
+// ---- 単元ボタン ----
+let selectedUnit = '';
+unitGrid.addEventListener('click', (e) => {
+  const btn = e.target.closest('.unit-btn');
+  if (!btn) return;
+  selectedUnit = btn.dataset.unit;
+  unitGrid.querySelectorAll('.unit-btn').forEach((b) => b.classList.remove('selected'));
+  btn.classList.add('selected');
   startNotice.classList.remove('show');
-  if (isOther) unitInput.focus();
 });
 
 function showNotice(el, msg) { el.textContent = msg; el.classList.add('show'); }
@@ -91,16 +91,9 @@ function showNotice(el, msg) { el.textContent = msg; el.classList.add('show'); }
 startBtn.addEventListener('click', async () => {
   startNotice.classList.remove('show');
 
-  // 単元を決定(プルダウン。__other__ のときだけ自由入力)
-  const sel = unitSelect.value;
-  let unit;
-  if (!sel) { showNotice(startNotice, 'たんげん を えらんでね。'); return; }
-  if (sel === '__other__') {
-    unit = unitInput.value.trim();
-    if (!unit) { showNotice(startNotice, 'たんげんを かいてね。'); return; }
-  } else {
-    unit = sel;
-  }
+  // 単元を決定(ボタンで選択)
+  if (!selectedUnit) { showNotice(startNotice, 'たんげん を えらんでね。'); return; }
+  const unit = selectedUnit;
   if (!uid) { showNotice(startNotice, 'まって、じゅんびちゅうだよ。もういちど おしてね。'); return; }
 
   startBtn.disabled = true;
