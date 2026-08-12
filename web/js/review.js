@@ -48,7 +48,7 @@ async function loadLogs(uid) {
     });
   } catch (_) {
     loadMsg.style.display = 'none';
-    emptyMsg.textContent = 'うまく よみこめなかったよ。もういちど ひらいてね。';
+    emptyMsg.textContent = 'うまく 読み込めなかったよ。もう一度 開いてね。';
     emptyMsg.style.display = 'block';
   }
 }
@@ -80,7 +80,7 @@ function renderCard(log) {
   if (log.needsFollowUp) {
     const badge = document.createElement('span');
     badge.className = 'badge-follow';
-    badge.textContent = '先生と かくにん';
+    badge.textContent = '先生と 確認';
     head.appendChild(badge);
   }
   card.appendChild(head);
@@ -99,7 +99,7 @@ function renderCard(log) {
     b.className = `bubble ${m.role === 'user' ? 'me' : 'ai'}`;
     const who = document.createElement('div');
     who.className = 'who';
-    who.textContent = m.role === 'user' ? 'きみ' : 'AIせんせい';
+    who.textContent = m.role === 'user' ? 'きみ' : 'AI先生';
     b.appendChild(who);
     if (m.text) {
       const body = document.createElement('div');
@@ -110,7 +110,7 @@ function renderCard(log) {
       // 画像本体は保存していないため、送った印だけ表示
       const tag = document.createElement('div');
       tag.className = 'photo-tag';
-      tag.textContent = '📷 しゃしんを おくったよ';
+      tag.textContent = '📷 写真を 送ったよ';
       b.appendChild(tag);
     }
     detail.appendChild(b);

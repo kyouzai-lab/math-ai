@@ -92,9 +92,9 @@ startBtn.addEventListener('click', async () => {
   startNotice.classList.remove('show');
 
   // 単元を決定(ボタンで選択)
-  if (!selectedUnit) { showNotice(startNotice, 'たんげん を えらんでね。'); return; }
+  if (!selectedUnit) { showNotice(startNotice, '単元を 選んでね。'); return; }
   const unit = selectedUnit;
-  if (!uid) { showNotice(startNotice, 'まって、じゅんびちゅうだよ。もういちど おしてね。'); return; }
+  if (!uid) { showNotice(startNotice, 'まって、準備中だよ。もう一度 押してね。'); return; }
 
   startBtn.disabled = true;
   try {
@@ -119,12 +119,12 @@ startBtn.addEventListener('click', async () => {
     // 単元バナー + はじめの声かけ
     const banner = document.createElement('div');
     banner.className = 'unit-banner';
-    banner.textContent = `たんげん: ${unit}`;
+    banner.textContent = `単元: ${unit}`;
     chatBody.appendChild(banner);
-    renderBubble('ai', 'こんにちは!きょうは どこで つまずいているか おしえてね。どんな もんだいかな?');
+    renderBubble('ai', 'こんにちは!今日は どこで つまずいているか 教えてね。どんな 問題かな?');
     msgInput.focus();
   } catch (_) {
-    showNotice(startNotice, 'はじめられなかったよ。もういちど ためしてね。');
+    showNotice(startNotice, '始められなかったよ。もう一度 ためしてね。');
     startBtn.disabled = false;
   }
 });
@@ -135,7 +135,7 @@ function renderBubble(who, text, imageDataUrl) {
   div.className = `bubble ${who === 'me' ? 'me' : 'ai'}`;
   const label = document.createElement('div');
   label.className = 'who';
-  label.textContent = who === 'me' ? 'きみ' : 'AIせんせい';
+  label.textContent = who === 'me' ? 'きみ' : 'AI先生';
   div.appendChild(label);
   if (text) {
     const body = document.createElement('div');
@@ -145,7 +145,7 @@ function renderBubble(who, text, imageDataUrl) {
   if (imageDataUrl) {
     const img = document.createElement('img');
     img.className = 'photo';
-    img.alt = 'おくった しゃしん';
+    img.alt = '送った 写真';
     img.src = imageDataUrl;
     div.appendChild(img);
   }
@@ -160,7 +160,7 @@ async function send() {
   const image = state.pendingImage;
   if ((!text && !image) || state.ended) return;
   if (text.length > MAX_MESSAGE_CHARS) {
-    renderBubble('ai', 'ちょっと ながすぎるみたい。みじかく わけて おしえてね。');
+    renderBubble('ai', 'ちょっと 長すぎるみたい。短く 分けて 教えてね。');
     return;
   }
 
@@ -184,7 +184,7 @@ async function send() {
   msgInput.disabled = true;
   const typing = document.createElement('div');
   typing.className = 'typing';
-  typing.textContent = 'AIせんせいが かんがえているよ…';
+  typing.textContent = 'AI先生が 考えているよ…';
   chatBody.appendChild(typing);
   chatBody.scrollTop = chatBody.scrollHeight;
 
@@ -201,7 +201,7 @@ async function send() {
     typing.remove();
 
     if (!res.ok || !data.reply) {
-      renderBubble('ai', 'うまく おへんじ できなかったよ。もういちど そうしんしてみてね。');
+      renderBubble('ai', 'うまく お返事 できなかったよ。もう一度 送信してみてね。');
     } else {
       const reply = data.reply;
       state.assistantTurns += 1;
@@ -215,7 +215,7 @@ async function send() {
     }
   } catch (_) {
     typing.remove();
-    renderBubble('ai', 'うまく そうしん できなかったよ。もういちど ためしてね。');
+    renderBubble('ai', 'うまく 送信 できなかったよ。もう一度 ためしてね。');
   } finally {
     sendBtn.disabled = false;
     msgInput.disabled = false;
@@ -278,7 +278,7 @@ fileInput.addEventListener('change', async () => {
     pendingPreview.style.display = 'flex';
   } catch (_) {
     // 個人情報は出さない
-    renderBubble('ai', 'しゃしんを うまく よみこめなかったよ。もういちど とってね。');
+    renderBubble('ai', '写真を うまく 読み込めなかったよ。もう一度 とってね。');
   }
 });
 

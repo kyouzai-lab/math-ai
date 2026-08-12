@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>チャット | さんすう そうだんAI</title>
+  <title>チャット | 算数そうだんAI</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div class="app chat-page">
     <div class="appbar">
-      <h1>さんすう そうだんAI</h1>
+      <h1>算数そうだんAI</h1>
       <span class="spacer"></span>
-      <a href="review.html">ふりかえり</a>
+      <a href="review.html">振り返り</a>
       <button class="link" id="logoutBtn" type="button">ログアウト</button>
     </div>
 
     <!-- 対話開始前: 単元をえらぶ/入力する -->
     <section id="startPanel" class="start-panel">
       <div class="card">
-        <h2>きょうは どの もんだい?</h2>
-        <p class="muted">たんげん を えらんでね。</p>
+        <h2>今日は どの 問題?</h2>
+        <p class="muted">単元を 選んでね。</p>
 
         <div class="unit-grid" id="unitGrid">
           <button type="button" class="unit-btn" data-unit="対称な図形">対称な図形</button>
@@ -39,7 +39,7 @@
         </div>
 
         <div style="margin-top: 20px;">
-          <button id="startBtn" class="btn" type="button">はじめる</button>
+          <button id="startBtn" class="btn" type="button">始める</button>
         </div>
         <div id="startNotice" class="notice"></div>
       </div>
@@ -50,22 +50,22 @@
 
     <!-- 送信予定の写真プレビュー -->
     <div id="pendingPreview" class="pending-preview" style="display:none;">
-      <img id="pendingImg" alt="えらんだ しゃしん" />
-      <button id="cancelImgBtn" class="chip" type="button">しゃしんを とりけす</button>
+      <img id="pendingImg" alt="選んだ 写真" />
+      <button id="cancelImgBtn" class="chip" type="button">写真を 取り消す</button>
     </div>
 
-    <div id="photoNote" class="photo-note" style="display:none;">📷 もんだいだけが うつるように とってね</div>
+    <div id="photoNote" class="photo-note" style="display:none;">📷 問題だけが 写るように とってね</div>
 
     <div id="inputBar" class="chat-input-bar" style="display:none;">
-      <button id="photoBtn" class="icon-btn" type="button" aria-label="しゃしんをおくる">📷</button>
-      <textarea id="msgInput" placeholder="ここに かいて そうしんしてね" rows="1"></textarea>
-      <button id="sendBtn" class="btn" type="button">そうしん</button>
+      <button id="photoBtn" class="icon-btn" type="button" aria-label="写真を送る">📷</button>
+      <textarea id="msgInput" placeholder="ここに 書いて 送信してね" rows="1"></textarea>
+      <button id="sendBtn" class="btn" type="button">送信</button>
     </div>
     <!-- カメラ起動(ギャラリー選択もできる) -->
     <input id="fileInput" type="file" accept="image/*" capture="environment" hidden />
 
     <div id="endBar" style="display:none; padding:12px;">
-      <button id="endBtn" class="btn secondary" type="button">きょうは おわる(ふりかえりを ほぞん)</button>
+      <button id="endBtn" class="btn secondary" type="button">今日は 終わる(振り返りを 保存)</button>
     </div>
   </div>
 

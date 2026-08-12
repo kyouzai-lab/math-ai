@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>さんすう そうだんAI</title>
+  <title>算数そうだんAI</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -11,21 +11,21 @@
     <!-- 左: 入力欄 -->
     <div class="card login-left">
       <div class="login-emoji">🌸</div>
-      <h2 class="login-title">さんすう そうだんAI</h2>
-      <p class="center muted">みぎの ボタンで いれてね</p>
+      <h2 class="login-title">算数そうだんAI</h2>
+      <p class="center muted">右の ボタンで 入れてね</p>
 
       <form id="loginForm" autocomplete="off">
         <button type="button" class="field-select active" data-field="att" id="fieldAtt">
-          <span class="field-label">しゅっせきばんごう</span>
-          <span class="field-value empty" id="attDisplay">えらんでね</span>
+          <span class="field-label">出席番号</span>
+          <span class="field-value empty" id="attDisplay">選んでね</span>
         </button>
 
         <button type="button" class="field-select" data-field="pin" id="fieldPin">
-          <span class="field-label">パスワード（4けたの すうじ）</span>
-          <span class="field-value empty" id="pinDisplay">えらんでね</span>
+          <span class="field-label">パスワード（4けたの 数字）</span>
+          <span class="field-value empty" id="pinDisplay">選んでね</span>
         </button>
 
-        <label class="pw-toggle"><input type="checkbox" id="pwShow" /> パスワードを みる</label>
+        <label class="pw-toggle"><input type="checkbox" id="pwShow" /> パスワードを 見る</label>
 
         <button type="submit" class="btn" id="loginBtn" style="margin-top: 16px;">ログイン</button>
         <div id="notice" class="notice"></div>
@@ -44,7 +44,7 @@
         <button type="button" class="numkey" data-key="7">7</button>
         <button type="button" class="numkey" data-key="8">8</button>
         <button type="button" class="numkey" data-key="9">9</button>
-        <button type="button" class="numkey action" data-key="clear">けす</button>
+        <button type="button" class="numkey action" data-key="clear">消す</button>
         <button type="button" class="numkey" data-key="0">0</button>
         <button type="button" class="numkey action" data-key="back">⌫</button>
       </div>

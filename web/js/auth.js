@@ -46,10 +46,10 @@ function showNotice(msg) {
 function render() {
   // 出席番号
   if (fields.att) {
-    attDisplay.textContent = `${fields.att} ばん`;
+    attDisplay.textContent = `${fields.att} 番`;
     attDisplay.classList.remove('empty');
   } else {
-    attDisplay.textContent = 'えらんでね';
+    attDisplay.textContent = '選んでね';
     attDisplay.classList.add('empty');
   }
   // パスワード(伏せ字 or 数字)
@@ -57,7 +57,7 @@ function render() {
     pinDisplay.textContent = pinVisible ? fields.pin : '●'.repeat(fields.pin.length);
     pinDisplay.classList.remove('empty');
   } else {
-    pinDisplay.textContent = 'えらんでね';
+    pinDisplay.textContent = '選んでね';
     pinDisplay.classList.add('empty');
   }
   // アクティブ欄のハイライト
@@ -116,22 +116,22 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   notice.classList.remove('show');
 
-  if (!fields.att) { setActive('att'); showNotice('しゅっせきばんごうを ボタンで えらんでね。'); return; }
+  if (!fields.att) { setActive('att'); showNotice('出席番号を ボタンで 選んでね。'); return; }
   if (fields.pin.length !== PIN_LENGTH) {
     setActive('pin');
-    showNotice('パスワードは 4けたの すうじだよ。もういちど いれてね。');
+    showNotice('パスワードは 4けたの 数字だよ。もう一度 入れてね。');
     return;
   }
 
   btn.disabled = true;
-  btn.textContent = 'ログインちゅう…';
+  btn.textContent = 'ログイン中…';
 
   try {
     await signInWithEmailAndPassword(auth, emailFromAttNo(fields.att), pinToPassword(fields.pin));
     window.location.replace('chat.html');
   } catch (err) {
     // 具体的なエラー種別は子どもに見せず、やさしい文言に統一(内部情報は console にも出さない)
-    showNotice('ログインできなかったよ。しゅっせきばんごうと パスワードを もういちど かくにんしてね。');
+    showNotice('ログインできなかったよ。出席番号と パスワードを もう一度 確認してね。');
     btn.disabled = false;
     btn.textContent = 'ログイン';
   }
