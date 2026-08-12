@@ -19,19 +19,32 @@
     <section id="startPanel" class="start-panel">
       <div class="card">
         <h2>きょうは どの もんだい?</h2>
-        <p class="muted">たんげん を えらぶか、じぶんで かいてね。</p>
+        <p class="muted">たんげん を えらんでね。</p>
 
-        <div class="chips" id="unitChips">
-          <button type="button" class="chip">分数のかけ算・わり算</button>
-          <button type="button" class="chip">割合</button>
-          <button type="button" class="chip">比</button>
-          <button type="button" class="chip">速さ</button>
-          <button type="button" class="chip">円の面積</button>
-          <button type="button" class="chip">場合の数</button>
+        <label for="unitSelect">たんげん</label>
+        <select id="unitSelect">
+          <option value="" disabled selected>▼ えらんでね</option>
+          <option>対称な図形</option>
+          <option>文字と式</option>
+          <option>分数×整数、分数÷整数</option>
+          <option>分数×分数</option>
+          <option>分数÷分数</option>
+          <option>場合を順序よく整理して</option>
+          <option>円の面積</option>
+          <option>立体の体積</option>
+          <option>データの整理と活用</option>
+          <option>比</option>
+          <option>拡大図と縮図</option>
+          <option>比例と反比例</option>
+          <option>およその形と大きさ</option>
+          <option value="__other__">5年生までの内容（じぶんで にゅうりょくしてね）</option>
+        </select>
+
+        <!-- 「5年生までの内容」を選んだときだけ表示 -->
+        <div id="otherWrap" style="display:none;">
+          <label for="unitInput">たんげん（じぶんで にゅうりょく）</label>
+          <input id="unitInput" type="text" placeholder="れい: 5年 分数のたしざん" />
         </div>
-
-        <label for="unitInput">たんげん</label>
-        <input id="unitInput" type="text" placeholder="れい: 分数のわり算" />
 
         <div style="margin-top: 20px;">
           <button id="startBtn" class="btn" type="button">はじめる</button>
