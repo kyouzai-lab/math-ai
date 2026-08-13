@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>まとめ | 算数そうだんAI</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app chat-page">
+    <div class="appbar">
+      <h1>まとめ・ふりかえり</h1>
+      <span class="spacer"></span>
+      <a href="chat.html">そうだん</a>
+      <a href="review.html">きろく</a>
+      <button class="link" id="logoutBtn" type="button">ログアウト</button>
+    </div>
+
+    <!-- 開始前: 今日 勉強した単元をえらぶ -->
+    <section id="startPanel" class="start-panel">
+      <div class="card">
+        <h2>今日は 何を 勉強した?</h2>
+        <p class="muted">まとめたい 単元を 選んでね。</p>
+
+        <div class="unit-grid" id="unitGrid">
+          <button type="button" class="unit-btn" data-unit="対称な図形">対称な図形</button>
+          <button type="button" class="unit-btn" data-unit="文字と式">文字と式</button>
+          <button type="button" class="unit-btn" data-unit="分数×整数、分数÷整数">分数×整数、分数÷整数</button>
+          <button type="button" class="unit-btn" data-unit="分数×分数">分数×分数</button>
+          <button type="button" class="unit-btn" data-unit="分数÷分数">分数÷分数</button>
+          <button type="button" class="unit-btn" data-unit="場合を順序よく整理して">場合を順序よく整理して</button>
+          <button type="button" class="unit-btn" data-unit="円の面積">円の面積</button>
+          <button type="button" class="unit-btn" data-unit="立体の体積">立体の体積</button>
+          <button type="button" class="unit-btn" data-unit="データの整理と活用">データの整理と活用</button>
+          <button type="button" class="unit-btn" data-unit="比">比</button>
+          <button type="button" class="unit-btn" data-unit="拡大図と縮図">拡大図と縮図</button>
+          <button type="button" class="unit-btn" data-unit="比例と反比例">比例と反比例</button>
+          <button type="button" class="unit-btn" data-unit="およその形と大きさ">およその形と大きさ</button>
+          <button type="button" class="unit-btn" data-unit="5年生までの内容">5年生までの内容</button>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button id="startBtn" class="btn" type="button">まとめを 始める</button>
+        </div>
+        <div id="startNotice" class="notice"></div>
+      </div>
+    </section>
+
+    <!-- 対話 -->
+    <div id="chatBody" class="chat-body" style="display:none;"></div>
+
+    <!-- フェーズ1: 視点をえらぶ -->
+    <div id="viewpointPanel" class="choice-panel" style="display:none;">
+      <div class="choice-title">どの 見方で ふりかえる?</div>
+      <div class="viewpoint-grid" id="viewpointGrid">
+        <button type="button" class="choice-btn" data-vp="1">
+          <span class="vp-num">1</span>同じところ・ちがうところは あるかな?
+        </button>
+        <button type="button" class="choice-btn" data-vp="2">
+          <span class="vp-num">2</span>前の 学習と にている・ちがうところは?
+        </button>
+        <button type="button" class="choice-btn" data-vp="3">
+          <span class="vp-num">3</span>何度も つかってきたことは あるかな?
+        </button>
+        <button type="button" class="choice-btn" data-vp="4">
+          <span class="vp-num">4</span>どんなときでも つかえることは ないかな?
+        </button>
+        <button type="button" class="choice-btn" data-vp="5">
+          <span class="vp-num">5</span>どう つかうか、考え方を まとめよう
+        </button>
+      </div>
+    </div>
+
+    <!-- フェーズ2へ進む予備ボタン(移行トリガーが検知されなかったとき用) -->
+    <div id="advanceBar" style="display:none; padding:0 16px 8px;">
+      <button id="advanceBtn" class="btn secondary" type="button">ふりかえりに すすむ →</button>
+    </div>
+
+    <!-- フェーズ2: ○▲× をえらぶ -->
+    <div id="evalPanel" class="choice-panel" style="display:none;">
+      <div class="choice-title">今日の めあては 達成できたかな?</div>
+      <div class="eval-grid">
+        <button type="button" class="eval-btn ok" data-eval="○"><span class="eval-mark">○</span>できた</button>
+        <button type="button" class="eval-btn mid" data-eval="▲"><span class="eval-mark">▲</span>すこし</button>
+        <button type="button" class="eval-btn ng" data-eval="×"><span class="eval-mark">×</span>できなかった</button>
+      </div>
+    </div>
+
+    <!-- 自由入力 -->
+    <div id="inputBar" class="chat-input-bar" style="display:none;">
+      <textarea id="msgInput" placeholder="ここに 書いて 送信してね" rows="1"></textarea>
+      <button id="sendBtn" class="btn" type="button">送信</button>
+    </div>
+
+    <!-- おわる(ふりかえり中に表示) -->
+    <div id="endBar" style="display:none; padding:12px;">
+      <button id="endBtn" class="btn secondary" type="button">今日は おわる(保存する)</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/summary.js"></script>
+</body>
+</html>
