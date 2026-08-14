@@ -305,7 +305,8 @@ endBtn.addEventListener('click', async () => {
 });
 
 // 教員向け一言要約(50字程度)。子ども向け応答とは別の1回呼び出し。失敗しても子どもは止めない。
-// ※ selectedViewpoint(AIが判定)も、更新版 teacherSummary 仕様が確定したらここで受け取り保存する。
+// 出力は「視点n｜…」で始まる約束。先頭の数字を selectedViewpoint として抜き出して保存する
+// (パース失敗時は selectedViewpoint は null のまま。本文 teacherSummary は保存を続ける)。
 async function generateTeacherSummary() {
   try {
     const history = state.messages.map((m) => ({ role: m.role, text: m.text }));
@@ -318,7 +319,12 @@ async function generateTeacherSummary() {
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.reply) {
       state.teacherSummary = data.reply.trim();
-      await updateDoc(logRef, { teacherSummary: state.teacherSummary });
+      const m = state.teacherSummary.match(/^視点([1-5])/);
+      if (m) state.selectedViewpoint = Number(m[1]);
+      await updateDoc(logRef, {
+        teacherSummary: state.teacherSummary,
+        selectedViewpoint: state.selectedViewpoint,
+      });
     }
   } catch (_) {
     console.warn('teacher_summary_failed');
