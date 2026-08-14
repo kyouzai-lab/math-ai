@@ -4,13 +4,16 @@
 // 「1セッション・1会話履歴」で、フェーズ1(まとめAI)→フェーズ2(ふりかえりコーチ)を
 // 同じ画面・同じ history のまま進める。フェーズは Worker へ渡す mode で切り替える。
 //
-//   フェーズ1(summary): 視点1〜5を子どもが選ぶ → まとめAIが深掘り
+//   入口: 単元選択も視点5択もさせず、「今日の算数、どんなことを勉強したかな?」から会話開始。
+//   フェーズ1(summary): まとめAIが会話内容を聞いて、視点(1〜5)を1つだけ自然に差し込む。
 //        ↓ 移行トリガー: まとめAI応答に ○ ▲ × の3記号がそろったら reflection へ
 //   フェーズ2(reflection): ○▲×の自己評価 → ふりかえりコーチが理由を問い、視点で深掘り
 //        ↓ 「おわる」で teacherSummary(教員向け一言要約)を裏側で生成・保存
 //
-// ※ Worker はプロンプトを選ぶだけ。phase の管理と Firestore 書き込みはフロント側の責務
-//   (CLAUDE.md「Worker は Firestore に触らない」を維持)。
+// 単元(unit)は子どもに聞かない。同じ児童の同じ日のチューター(chat.html)ログに
+// 単元が記録されていれば、そこから自動で紐付ける。無ければ classDate(日付)のみで管理。
+//
+// ※ Worker はプロンプトを選ぶだけ。phase の管理と Firestore 書き込みはフロント側の責務。
 // ※ 移行トリガーは文字列マッチのため取りこぼし得る。フォールバックとして
 //   「ふりかえりに すすむ」ボタンを用意し、検知されなくても手動で先へ進める。
 // ============================================================================
@@ -19,30 +22,16 @@ import {
   auth, db,
   onAuthStateChanged, signOut,
   collection, addDoc, updateDoc,
+  getDocs, query, orderBy, limit,
   serverTimestamp, Timestamp,
 } from './firebase-config.js';
 
 const WORKER_URL = 'https://sansu-ai-proxy.math-ai-teacher.workers.dev';
 const MAX_MESSAGE_CHARS = 2000;
 
-// 視点1〜5(表示ラベルは子ども向けの短い言い回し。番号は設計書の視点1〜5に対応)
-const VIEWPOINTS = {
-  1: '同じところ・ちがうところ',
-  2: '前の学習と にている(ちがう)ところ',
-  3: '何度も つかってきたこと',
-  4: 'どんなときでも つかえること',
-  5: 'どう つかうか・考え方のまとめ',
-};
-
 // ---- DOM ----
 const el = (id) => document.getElementById(id);
-const startPanel = el('startPanel');
-const unitGrid = el('unitGrid');
-const startBtn = el('startBtn');
-const startNotice = el('startNotice');
 const chatBody = el('chatBody');
-const viewpointPanel = el('viewpointPanel');
-const viewpointGrid = el('viewpointGrid');
 const advanceBar = el('advanceBar');
 const advanceBtn = el('advanceBtn');
 const evalPanel = el('evalPanel');
@@ -56,11 +45,13 @@ const logoutBtn = el('logoutBtn');
 // ---- セッション状態 ----
 let uid = null;
 let logRef = null;
+let started = false;
 const state = {
   phase: 'summary',            // 'summary' | 'reflection'
-  unit: '',
-  selectedViewpoint: null,     // 1〜5
-  summaryContent: '',          // まとめフェーズでの子どもの発言(教員・集約用)
+  unit: '',                    // チューターログから自動紐付け(無ければ空)
+  classDate: '',               // 授業日 "YYYY-MM-DD"(集約の絞り込みキー)
+  selectedViewpoint: null,     // 視点1〜5。teacherSummary生成時にAIが判定して記録(仕様確定待ち)
+  summaryContent: '',          // まとめフェーズでの子どもの発言(集約・教員用)
   evaluation: '',              // '○' | '▲' | '×'
   teacherSummary: '',          // 終了時に生成
   messages: [],                // {role:'user'|'assistant', text, at}
@@ -68,10 +59,11 @@ const state = {
   ended: false,
 };
 
-// ---- 認証ガード ----
+// ---- 認証ガード → そのまま会話を開始 ----
 onAuthStateChanged(auth, (user) => {
   if (!user) { window.location.replace('index.html'); return; }
   uid = user.uid;
+  if (!started) { started = true; autoStart(); }
 });
 
 logoutBtn.addEventListener('click', async () => {
@@ -79,30 +71,41 @@ logoutBtn.addEventListener('click', async () => {
   window.location.replace('index.html');
 });
 
-function showNotice(msg) { startNotice.textContent = msg; startNotice.classList.add('show'); }
+// ローカル日付 "YYYY-MM-DD"
+function localDateStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
-// ---- 単元ボタン ----
-let selectedUnit = '';
-unitGrid.addEventListener('click', (e) => {
-  const btn = e.target.closest('.unit-btn');
-  if (!btn) return;
-  selectedUnit = btn.dataset.unit;
-  unitGrid.querySelectorAll('.unit-btn').forEach((b) => b.classList.remove('selected'));
-  btn.classList.add('selected');
-  startNotice.classList.remove('show');
-});
-
-// ---- 開始 ----
-startBtn.addEventListener('click', async () => {
-  startNotice.classList.remove('show');
-  if (!selectedUnit) { showNotice('単元を 選んでね。'); return; }
-  if (!uid) { showNotice('まって、準備中だよ。もう一度 押してね。'); return; }
-
-  startBtn.disabled = true;
+// 同じ児童の同じ日のチューターログ(phase を持たないログ)から最新の unit を拾う。
+// 教員の集計用。児童は自分のログを read 可能(既存ルール)。読み取り数は上限で抑える。
+async function inferUnitFromTutorLogs(studentUid, classDate) {
   try {
-    state.unit = selectedUnit;
+    const qs = await getDocs(
+      query(collection(db, 'students', studentUid, 'logs'), orderBy('startedAt', 'desc'), limit(20)),
+    );
+    for (const d of qs.docs) {
+      const data = d.data();
+      if (data.phase) continue;                         // まとめ/ふりかえりログは除外(チューターログのみ)
+      const u = typeof data.unit === 'string' ? data.unit : '';
+      if (!u) continue;
+      const ts = data.startedAt && typeof data.startedAt.toDate === 'function' ? data.startedAt.toDate() : null;
+      if (ts && localDateStr(ts) === classDate) return u;   // 同日の最新チューターログの単元
+    }
+  } catch (_) { /* 読めなくても致命ではない。単元なしで続行 */ }
+  return '';
+}
+
+// ---- 開始(認証確定後に自動で) ----
+async function autoStart() {
+  state.classDate = localDateStr(new Date());
+  try {
+    state.unit = await inferUnitFromTutorLogs(uid, state.classDate);
     logRef = await addDoc(collection(db, 'students', uid, 'logs'), {
-      unit: state.unit,
+      unit: state.unit,           // 自動紐付け(無ければ '')
+      classDate: state.classDate,
       phase: 'summary',
       selectedViewpoint: null,
       summaryContent: '',
@@ -111,28 +114,22 @@ startBtn.addEventListener('click', async () => {
       startedAt: serverTimestamp(),
       endedAt: null,
       messages: [],
-      // 教師ダッシュボード/振り返り画面の既存フィールドとの互換のため既定値も持たせる
+      // 既存の振り返り画面/教師ダッシュボードのフィールドと互換のため既定値も持たせる
       hintCount: 0,
       needsFollowUp: false,
       summary: '',
     });
-
-    startPanel.style.display = 'none';
-    chatBody.style.display = 'flex';
-
-    const banner = document.createElement('div');
-    banner.className = 'unit-banner';
-    banner.textContent = `単元: ${state.unit}`;
-    chatBody.appendChild(banner);
-
-    // まとめAIの入口(視点選択をUIで提示。AI応答は視点を選んでから)
-    renderBubble('ai', `学んできたことを まとめましょう。\n今日 勉強した「${state.unit}」を、どの 見方で ふりかえる? 下から 1つ えらんでね。`);
-    viewpointPanel.style.display = 'block';
   } catch (_) {
-    showNotice('始められなかったよ。もう一度 ためしてね。');
-    startBtn.disabled = false;
+    renderBubble('ai', 'ごめんね、うまく 始められなかったよ。ページを 開き直してね。');
+    return;
   }
-});
+
+  // まとめAIの入口(単元も視点も聞かず、そのまま会話を始める)
+  renderBubble('ai', '今日の 算数、どんなことを 勉強したかな?');
+  inputBar.style.display = 'flex';
+  advanceBar.style.display = 'block';   // 移行トリガー取りこぼし用の手動ボタン
+  msgInput.focus();
+}
 
 // ---- 吹き出し ----
 function renderBubble(who, text) {
@@ -158,25 +155,6 @@ function renderDivider(text) {
   chatBody.scrollTop = chatBody.scrollHeight;
 }
 
-// ---- 視点を選ぶ(フェーズ1) ----
-viewpointGrid.addEventListener('click', (e) => {
-  const btn = e.target.closest('.choice-btn');
-  if (!btn || state.busy) return;
-  const vp = Number(btn.dataset.vp);
-  state.selectedViewpoint = vp;
-  viewpointPanel.style.display = 'none';
-
-  const label = VIEWPOINTS[vp];
-  renderBubble('me', `「視点${vp}: ${label}」で 考えたい`);
-  // まとめAIへ最初の一手(単元＋選んだ視点を伝える)
-  sendToAI(`今日は「${state.unit}」を 勉強したよ。視点${vp}（${label}）で ふりかえりたい。`, 'summary');
-
-  // 入力欄を開放。移行トリガーの取りこぼし対策に「すすむ」ボタンも出す。
-  inputBar.style.display = 'flex';
-  advanceBar.style.display = 'block';
-  msgInput.focus();
-});
-
 // ---- ○▲× を選ぶ(フェーズ2) ----
 evalPanel.addEventListener('click', (e) => {
   const btn = e.target.closest('.eval-btn');
@@ -197,7 +175,7 @@ evalPanel.addEventListener('click', (e) => {
 // ---- 自由入力の送信 ----
 async function onSend() {
   const text = msgInput.value.trim();
-  if (!text || state.busy || state.ended) return;
+  if (!text || state.busy || state.ended || !logRef) return;
   if (text.length > MAX_MESSAGE_CHARS) {
     renderBubble('ai', 'ちょっと 長すぎるみたい。短く 分けて 教えてね。');
     return;
@@ -327,6 +305,7 @@ endBtn.addEventListener('click', async () => {
 });
 
 // 教員向け一言要約(50字程度)。子ども向け応答とは別の1回呼び出し。失敗しても子どもは止めない。
+// ※ selectedViewpoint(AIが判定)も、更新版 teacherSummary 仕様が確定したらここで受け取り保存する。
 async function generateTeacherSummary() {
   try {
     const history = state.messages.map((m) => ({ role: m.role, text: m.text }));

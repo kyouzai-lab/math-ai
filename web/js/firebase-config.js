@@ -29,6 +29,7 @@ import {
   getDocs,
   query,
   orderBy,
+  limit,
   serverTimestamp,
   Timestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
@@ -67,6 +68,7 @@ export {
   getDocs,
   query,
   orderBy,
+  limit,
   serverTimestamp,
   Timestamp,
 };
