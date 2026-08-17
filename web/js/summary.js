@@ -204,6 +204,11 @@ async function sendToAI(userText, mode) {
   const history = state.messages.map((m) => ({ role: m.role, text: m.text }));
   state.messages.push({ role: 'user', text: userText, at: Timestamp.now() });
 
+  // ★ 子どもの発言は、AI応答の成否に関わらずこの時点で必ず保存する。
+  //   (AI生成が失敗しても発言が消えない/未保存にならないことを保証する。
+  //    後続の保存との順序を守るため await する = 児童の“自分の発言”表示は既に完了済み)
+  await saveLog();
+
   state.busy = true;
   setInputEnabled(false);
   const typing = document.createElement('div');

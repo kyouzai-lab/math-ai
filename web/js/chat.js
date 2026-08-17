@@ -180,6 +180,11 @@ async function send() {
   autoGrow();
   clearPendingImage();
 
+  // ★ 子どもの発言は、AI応答の成否に関わらずこの時点で必ず保存する。
+  //   (従来は成功時のみ saveLog していたため、AI失敗時にその発言が未保存になり得た。
+  //    後続の保存との順序を守るため await する)
+  await saveLog();
+
   sendBtn.disabled = true;
   msgInput.disabled = true;
   const typing = document.createElement('div');
