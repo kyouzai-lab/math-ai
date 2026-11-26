@@ -8,7 +8,7 @@ Firebase client SDK で認証・Firestore を使い、AIとの通信は Cloudfla
 
 | ファイル | 画面 | 内容 |
 |---|---|---|
-| `index.html` / `js/auth.js` | ログイン | iPad横画面向け(左=入力欄／右=共有テンキー)。**出席番号・4桁PINの両方を数字テンキーで入力**(全角/半角の揺れ防止)。裏で 出席番号→`studentNN@sansu-ai.local`、4桁PIN→6文字(先頭ゼロ埋め、例 `0731`→`000731`)に変換して Firebase Auth に渡す。出席番号が2桁そろうと自動でパスワード欄へ切替、「みる」でPIN表示 |
+| `index.html` / `js/auth.js` | ログイン | iPad横画面向け(左=入力欄／右=共有テンキー)。**出席番号・6桁PINの両方を数字テンキーで入力**(全角/半角の揺れ防止)。裏で 出席番号→`studentNN@sansu-ai.local` に変換し、PINはそのまま Firebase Auth のパスワードとして渡す。出席番号が2桁そろうと自動でパスワード欄へ切替、「みる」でPIN表示 |
 | `chat.html` / `js/chat.js` | チャット | 単元を選んで対話開始 → Worker に fetch → 吹き出し表示 → `students/{uid}/logs` に1ターンごと保存。**問題文の写真送信**対応(カメラ/選択→クライアント圧縮→吹き出しにサムネイル) |
 | `review.html` / `js/review.js` | 振り返り | 自分の過去ログを新しい順に一覧。タップで全文。要フォローはバッジ表示 |
 | `js/firebase-config.js` | 共通 | Firebase 初期化・SDKバージョン集約・設定値 |

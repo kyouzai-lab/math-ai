@@ -1,7 +1,7 @@
 // ============================================================================
 // ログイン画面のロジック(iPad横画面 / 共有テンキー)
 // ----------------------------------------------------------------------------
-// - 出席番号・パスワード(6桁の数字PIN)の両方を、右側の共有テンキーで入力する。
+// - 出席番号・パスワード(6桁のランダムな数字PIN)の両方を、右側の共有テンキーで入力する。
 //   -> 全角/半角の揺れが起きない。子どもがキーボードを触らずに済む。
 // - 出席番号は裏で studentNN@sansu-ai.local(2桁ゼロ埋め)に変換して
 //   Firebase Authentication に渡す。命名規則は scripts/create-students.js と揃える。
@@ -10,7 +10,7 @@
 import { auth, onAuthStateChanged, signInWithEmailAndPassword } from './firebase-config.js';
 
 const EMAIL_DOMAIN = 'sansu-ai.local';
-const PIN_LENGTH = 4; // 児童が打つ桁数
+const PIN_LENGTH = 6; // 児童が打つ桁数(scripts/create-students.js と揃える)
 
 // 出席番号 -> メールアドレス(例: 1 -> student01@sansu-ai.local)
 function emailFromAttNo(attNo) {
@@ -18,7 +18,7 @@ function emailFromAttNo(attNo) {
   return `student${n}@${EMAIL_DOMAIN}`;
 }
 
-// 4桁PIN -> Firebase 実パスワード(6文字。先頭ゼロ埋め。create-students.js と同じ変換)
+// PIN -> Firebase 実パスワード(6文字未満なら先頭ゼロ埋め。create-students.js と同じ変換)
 function pinToPassword(pin) {
   return pin.padStart(6, '0');
 }
@@ -94,7 +94,7 @@ document.getElementById('numpad').addEventListener('click', (e) => {
       // 2桁そろったら自動でパスワード欄へ
       if (fields.att.length === 2) active = 'pin';
     } else {
-      if (fields.pin.length < PIN_LENGTH) fields.pin += k; // 最大6桁
+      if (fields.pin.length < PIN_LENGTH) fields.pin += k; // 最大 PIN_LENGTH 桁
     }
   }
   render();
@@ -119,7 +119,7 @@ form.addEventListener('submit', async (e) => {
   if (!fields.att) { setActive('att'); showNotice('出席番号を ボタンで 選んでね。'); return; }
   if (fields.pin.length !== PIN_LENGTH) {
     setActive('pin');
-    showNotice('パスワードは 4けたの 数字だよ。もう一度 入れてね。');
+    showNotice('パスワードは 6けたの 数字だよ。もう一度 入れてね。');
     return;
   }
 
