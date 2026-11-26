@@ -25,8 +25,9 @@ import {
   getDocs, query, orderBy, limit,
   serverTimestamp, Timestamp,
 } from './firebase-config.js';
+// Cloudflare Worker(Gemini中継)の呼び出し(ログインの証明=IDトークンを付けて送る)
+import { postToWorker } from './worker-client.js';
 
-const WORKER_URL = 'https://sansu-ai-proxy.math-ai-teacher.workers.dev';
 const MAX_MESSAGE_CHARS = 2000;
 
 // ---- DOM ----
@@ -218,11 +219,7 @@ async function sendToAI(userText, mode) {
   chatBody.scrollTop = chatBody.scrollHeight;
 
   try {
-    const res = await fetch(WORKER_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode, studentMessage: userText, conversationHistory: history }),
-    });
+    const res = await postToWorker({ mode, studentMessage: userText, conversationHistory: history });
     const data = await res.json().catch(() => ({}));
     typing.remove();
 
@@ -316,11 +313,7 @@ async function generateTeacherSummary() {
   try {
     const history = state.messages.map((m) => ({ role: m.role, text: m.text }));
     if (history.length === 0) return;
-    const res = await fetch(WORKER_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'teacherSummary', conversationHistory: history }),
-    });
+    const res = await postToWorker({ mode: 'teacherSummary', conversationHistory: history });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.reply) {
       state.teacherSummary = data.reply.trim();

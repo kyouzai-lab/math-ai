@@ -18,9 +18,8 @@ import {
   collection, addDoc, updateDoc, doc,
   serverTimestamp, Timestamp,
 } from './firebase-config.js';
-
-// Cloudflare Worker(Gemini中継)のエンドポイント
-const WORKER_URL = 'https://sansu-ai-proxy.math-ai-teacher.workers.dev';
+// Cloudflare Worker(Gemini中継)の呼び出し(ログインの証明=IDトークンを付けて送る)
+import { postToWorker } from './worker-client.js';
 
 // ログ検出フレーズ(CLAUDE.md のログ設計で固定。文言を変えない)
 const PHRASE_FOLLOWUP = '先生と一緒に確認してみよう';
@@ -197,11 +196,7 @@ async function send() {
     // 画像がある場合のみ image を付ける(Worker は画像を保存せず Gemini に渡すだけ)
     const body = { studentMessage: text, conversationHistory: history };
     if (image) body.image = { mimeType: image.mimeType, data: image.base64 };
-    const res = await fetch(WORKER_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    const res = await postToWorker(body);
     const data = await res.json().catch(() => ({}));
     typing.remove();
 
